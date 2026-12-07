@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Yusuf Ali — Portfolio</title>
-<meta name="claude:search" content="A personal portfolio website for a data science student, laid out like a data report. Visitors scroll through a hero with an animated classification scatter plot, filterable project cards, an experience timeline, skills, education and contact links. Deep green and white with coral accents, set in Inter Tight. Also called a personal site, resume site or developer portfolio.">
+<meta name="claude:search" content="A personal portfolio website for a data science student, laid out like a data report. Visitors scroll through a hero with a photo and key figures, filterable project cards, an experience timeline, skills, education and contact links. Deep green and white with coral accents, set in Inter Tight. Also called a personal site, resume site or developer portfolio.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: confident, precise, like a well-made analytics report.
    IDEA: the page behaves like a model report — headline finding, one wide chart, a ruled figure row.
-   PICTURE: a live classification scatter with a decision boundary, drawn at real pixel size.
+   PICTURE: the headshot beside the name, then a ruled figure row.
    COLOUR and TYPE: deep green field, white, lime-white, one coral accent; Inter Tight 800 + Inter.
    LAYOUT: full-width green hero → white bands for work, experience, skills, education → green contact band. */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1714);--ink:light-dark(#14201d,#e8efe9);--mute:light-dark(#4d5c57,#a3b3ad);--line:light-dark(#dfe6e2,#22332e);--card:light-dark(#f5f8f6,#13211d);--green:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--chip:light-dark(#e6f5c8,#1d3a31);--chipInk:light-dark(#00463c,#d5eebb)}
@@ -26,7 +26,6 @@ a{color:inherit}
 .band{padding:clamp(40px,6vw,88px) max(5vw,16px)}
 .lede{color:var(--mute);max-width:62ch;margin:12px 0 0}
 :focus-visible{outline:3px solid var(--coral);outline-offset:3px;border-radius:6px}
-.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
@@ -59,9 +58,7 @@ nav .wrap{display:flex;align-items:center;gap:20px;padding:0 max(5vw,16px);min-h
 .btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:10px;font-weight:600;text-decoration:none;font-size:15.5px}
 .btn.p{background:var(--coral);color:#1a0f0c}.btn.s{border:1.5px solid #ffffff59;color:#fff}
 .btn:hover{filter:brightness(1.08)}
-.hero .fig{margin-top:clamp(24px,4vw,44px);height:clamp(260px,32vw,380px);min-height:0;border-top:1px solid #ffffff26}
-.cap{position:absolute;right:0;bottom:10px;font-size:13px;color:#9cc0b3}
-.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid #ffffff33}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid #ffffff33;margin-top:clamp(32px,5vw,56px)}
 .figs div{padding:18px 16px 26px 0}.figs div+div{padding-left:16px;border-left:1px solid #ffffff26}
 .figs b{display:block;font:800 clamp(26px,3.4vw,40px)/1 "Inter Tight",sans-serif;color:var(--lime)}
 .figs span{font-size:14px;color:#cfe3da}
@@ -72,7 +69,6 @@ nav .wrap{display:flex;align-items:center;gap:20px;padding:0 max(5vw,16px);min-h
   <p class="role">Data science · AI workflows · analytics that ends in a decision</p>
   <p class="sum">Data Science student at Wentworth Institute of Technology and Data Management &amp; Database Programming Co-op at PROMETRIKA, a clinical research organization. I build models, AI agents and reporting that turn messy data into something people can act on.</p>
   <div class="cta"><a class="btn p" href="#work">See my projects</a><a class="btn s" href="https://github.com/aliyatwit">GitHub</a><a class="btn s" href="https://www.linkedin.com/in/yusuf-ali-1796401b6/">LinkedIn</a></div>
-  <div class="fig" id="hfig"><svg id="scatter" aria-label="Illustration of a classifier separating two groups of points with a curved decision boundary" role="img"></svg><span class="cap">Illustration — a classifier drawing its decision boundary</span></div>
   <div class="figs">
     <div><b>3.8</b><span>GPA · Dean's List every semester</span></div>
     <div><b>~250K</b><span>health-survey records modeled in research</span></div>
@@ -250,33 +246,6 @@ render();
 document.getElementById('tl').innerHTML=E.map(x=>`<li><div class="when">${esc(x.w)}</div><div><h3>${esc(x.r)}</h3><div class="org">${esc(x.o)}</div><ul>${x.b.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></div></li>`).join('');
 document.getElementById('sk').innerHTML=S.map(([h,t])=>`<div><h3>${esc(h)}</h3><p>${esc(t)}</p></div>`).join('');
 
-/* hero scatter: seeded points, curved decision boundary */
-let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
-const gauss=()=>{let u=0,v=0;while(!u)u=rnd();while(!v)v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
-const bound=x=>0.55+0.18*Math.sin(x*3.2+0.4)-0.12*x;
-const pts=[];
-for(let i=0;i<170;i++){const x=rnd();const side=rnd()<.5;const off=Math.abs(gauss())*0.14+0.03;let y=bound(x)+(side?off:-off);
-  const miss=rnd()<.06;if(y<0.04||y>0.96)continue;pts.push({x,y,c:side!==miss})}
-const svg=document.getElementById('scatter');
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let drawn=false;
-const draw=()=>{const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
-  const pad=14,X=x=>pad+x*(W-pad*2),Y=y=>pad+(1-y)*(H-pad*2-28);
-  let d='';for(let i=0;i<=60;i++){const x=i/60;d+=(i?'L':'M')+X(x).toFixed(1)+' '+Y(bound(x)).toFixed(1)}
-  const r=W<520?3.2:4.4;
-  const dots=pts.map((p,i)=>`<circle cx="${X(p.x).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="${r}" fill="${p.c?'#ff6f59':'#e6f5c8'}" fill-opacity="${p.c?.95:.75}" style="${!drawn&&!reduce?`opacity:0;animation:pop .5s ${(i*8)}ms forwards`:''}"/>`).join('');
-  const lx=W<520?W*.42:W*.6,ly=Y(bound(lx/W))-12;
-  svg.innerHTML=`<style>@keyframes pop{to{opacity:1}}@keyframes dash{to{stroke-dashoffset:0}}</style>
-   <path d="${d}" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="${drawn||reduce?'6 6':'2000'}" stroke-dashoffset="${drawn||reduce?0:2000}" style="${drawn||reduce?'':'animation:dash 1.6s .4s ease-out forwards'}"/>
-   ${dots}
-   <g font-family="Inter,sans-serif" font-size="13" fill="#cfe3da">
-    <text x="${pad}" y="${pad+12}"><tspan fill="#ff6f59">●</tspan> class A</text>
-    <text x="${pad}" y="${pad+32}"><tspan fill="#e6f5c8">●</tspan> class B</text>
-    ${W>=420?`<text x="${lx}" y="${ly}" fill="#ffffff" font-weight="600">decision boundary</text>`:''}
-   </g>`;
-  if(!drawn&&!reduce)setTimeout(()=>{drawn=true},3200);else drawn=true;
-};
-const ro=new ResizeObserver(draw);ro.observe(svg);
 }
 </script>
 </body>
