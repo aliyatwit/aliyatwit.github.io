@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CFPB Complaints — Case Study</title>
+<meta name="claude:search" content="A data science case study page that asks whether consumer complaint narratives can reveal emerging financial problems, then walks step by step through data cleaning, topic modeling, a theme classifier, forecasting, alerts and a RAG assistant. Includes line charts, bar rows and results tables in deep green, white and coral. Also called a project write-up or portfolio case study.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a clear analytics case study — question first, answer next, then the evidence.
+   IDEA: a research brief: the question as headline, key figures under it, numbered steps with the proof beside each.
+   PICTURE: real charts from the project's own outputs — volume growth, theme accuracy, forecast vs actual.
+   COLOUR and TYPE: same as the portfolio — deep green, white, lime-white, coral; Inter Tight + Inter.
+   LAYOUT: green question band → short answer → steps with a hanging step label → results → limits → links. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1714);--ink:light-dark(#14201d,#e8efe9);--mute:light-dark(#4d5c57,#a3b3ad);--line:light-dark(#dfe6e2,#22332e);--card:light-dark(#f5f8f6,#13211d);--green:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--accent:light-dark(#00463c,#e6f5c8);--chip:light-dark(#e6f5c8,#1d3a31);--chipInk:light-dark(#00463c,#d5eebb)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;text-wrap:balance;margin:0;letter-spacing:-.015em}
+a{color:inherit;text-underline-offset:3px}
+.wrap{max-width:1120px;margin:0 auto}
+.band{padding:clamp(40px,6vw,80px) max(5vw,16px)}
+.fig{position:relative;height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+:focus-visible{outline:3px solid var(--coral);outline-offset:3px;border-radius:6px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:var(--green);color:#fff;border-bottom:1px solid #ffffff1f}
+nav .wrap{display:flex;align-items:center;gap:16px;padding:0 max(5vw,16px);min-height:60px;max-width:1240px}
+.mark{display:flex;align-items:center;gap:10px;text-decoration:none;font:700 17px "Inter Tight",sans-serif;flex:none}
+.mark span{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--lime);color:var(--green);font-weight:800;font-size:14px}
+nav .back{margin-left:auto;text-decoration:none;padding:10px 12px;border-radius:8px;font-size:15px;color:#d8ebe3}
+nav .back:hover{background:#ffffff14;color:#fff}
+</style>
+<nav><div class="wrap">
+  <a class="mark" href="../index.html"><span>YA</span>Yusuf Ali</a>
+  <a class="back" href="../index.html#work">← All projects</a>
+</div></nav>
+
+<style>
+.hero{background:var(--green);color:#fff;padding:clamp(36px,5vw,72px) max(5vw,16px) 0}
+.kick{font-size:15px;color:var(--lime);font-weight:600;margin:0 0 14px}
+.hero h1{font-size:clamp(32px,4.6vw,52px);line-height:1.06;font-weight:800;max-width:24ch}
+.hero .ans{max-width:62ch;color:#d4e7df;font-size:18px;margin:18px 0 0}
+.hero .ans b{color:#fff}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid #ffffff33;margin-top:clamp(28px,4vw,48px)}
+.figs div{padding:18px 16px 26px 0}.figs div+div{padding-left:16px;border-left:1px solid #ffffff26}
+.figs b{display:block;font:800 clamp(24px,3.2vw,38px)/1 "Inter Tight",sans-serif;color:var(--lime);white-space:nowrap}
+.figs span{font-size:14px;color:#cfe3da}
+@media(max-width:700px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.figs div:nth-child(3){padding-left:0;border-left:0}.figs div:nth-child(n+3){border-top:1px solid #ffffff26}}
+</style>
+<header class="hero"><div class="wrap">
+  <p class="kick">Case study · Senior design project · 2026</p>
+  <h1>Can complaint narratives reveal consumer-finance problems that the CFPB's own categories miss?</h1>
+  <p class="ans"><b>Yes, with one caveat.</b> Topics mined from the narratives tracked specific problems, like unauthorized inquiries or identity theft, that the official labels lump together. They also flagged a real spike in new data. For forecasting total volume, though, a simple trend line still beat my models during a sudden surge.</p>
+  <div class="figs">
+    <div><b>1.36M</b><span>complaints labelled by theme</span></div>
+    <div><b>88.9%</b><span>classifier accuracy on unseen months</span></div>
+    <div><b>14.8%</b><span>error forecasting identity-theft volume</span></div>
+    <div><b>+44%</b><span>spike flagged in Oct 2024 data</span></div>
+  </div>
+</div></header>
+
+<style>
+.intro{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.intro h2{font-size:clamp(26px,3vw,34px);line-height:1.1;font-weight:800;margin-bottom:12px}
+.intro p{margin:0 0 12px;color:var(--mute)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.box h3{font-size:17px;margin-bottom:10px}
+.box dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;margin:0;font-size:15px}
+.box dt{font-weight:600}.box dd{margin:0;color:var(--mute)}
+@media(max-width:760px){.intro{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band"><div class="wrap intro">
+  <div>
+    <h2>Why this question matters</h2>
+    <p>The Consumer Financial Protection Bureau publishes nearly two million complaints about financial products, and over a million include the consumer's own written account of what went wrong. No team can read that many.</p>
+    <p>The structured labels don't help much either. A complaint filed as "Incorrect information on your report" could be identity theft, a mis-reported late payment, an unrecognized credit inquiry or a wrong address. Those are very different problems. If the text can separate them, a regulator or a credit bureau can see which specific problem is growing, and see it sooner.</p>
+  </div>
+  <aside class="box">
+    <h3>Project at a glance</h3>
+    <dl>
+      <dt>Role</dt><dd>Sole author · advisor Dr. Weijie Pang</dd>
+      <dt>Data</dt><dd>CFPB Consumer Complaint Database, 2015–2024</dd>
+      <dt>Focus</dt><dd>Credit reporting, the largest and fastest-growing product</dd>
+      <dt>Stack</dt><dd>Python, pandas, scikit-learn, BERTopic, sentence-transformers, Gradio, Git</dd>
+    </dl>
+  </aside>
+</div></section>
+
+<style>
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps>li{display:grid;grid-template-columns:120px minmax(0,1fr);gap:28px;padding:clamp(28px,4vw,44px) 0;border-top:1px solid var(--line)}
+.steps .n{font:700 15px "Inter Tight",sans-serif;color:var(--coral)}
+.steps h3{font-size:clamp(22px,2.4vw,28px);line-height:1.15;font-weight:800;margin-bottom:10px}
+.steps p{margin:0 0 12px;max-width:70ch}
+.steps ul{margin:0 0 12px;padding-left:20px;max-width:68ch}.steps li li{margin:4px 0}
+.res{display:inline-block;background:var(--chip);color:var(--chipInk);font-weight:600;font-size:15px;padding:8px 14px;border-radius:10px;margin:6px 0 4px}
+.chart{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 18px 12px}
+.chart h4{margin:0 0 2px;font:700 16px "Inter Tight",sans-serif}
+.chart .sub{margin:0 0 8px;font-size:13.5px;color:var(--mute)}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13.5px;color:var(--mute);margin-top:6px}
+.key i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.bars{display:grid;gap:8px;margin-top:6px}
+.bar{display:grid;grid-template-columns:minmax(0,17em) minmax(0,1fr) 3.2em;gap:12px;align-items:center;font-size:14.5px}
+.bar .t{height:14px;border-radius:7px;background:var(--line);overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--accent);border-radius:7px}
+.bar .t i.lo{background:var(--coral)}
+.bar b{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:700px){.steps>li{grid-template-columns:minmax(0,1fr);gap:6px}.bar{grid-template-columns:minmax(0,1fr) 3em}.bar .t{grid-column:1/-1;grid-row:2}}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2 style="font-size:clamp(28px,3.6vw,40px);font-weight:800;margin-bottom:18px">How the project answers it, step by step</h2>
+  <ol class="steps">
+
+    <li><div class="n">Step 1</div><div>
+      <h3>Pick the product where the problem is biggest</h3>
+      <p>I started with the full database, 1,982,225 complaints from March 2015 to May 2024, and charted volume by product. Credit reporting dominates the growth: monthly complaints rose almost fivefold between January 2022 and May 2024. That made it the product worth understanding in detail, so I narrowed the project to it.</p>
+      <div class="chart"><h4>Monthly credit-reporting complaints</h4><p class="sub">Jan 2022 – May 2024 · from the project's cached monthly series</p><div class="fig" id="c1" style="height:240px"><svg></svg></div></div>
+    </div></li>
+
+    <li><div class="n">Step 2</div><div>
+      <h3>Clean a million narratives and strip out legal boilerplate</h3>
+      <p>I merged four CFPB exports (May 2021 – July 2024) and kept complaints from January 2022 to May 2024 that had a narrative: 1,113,159 of them. The files were too large to load at once, so I read them in 50,000-row chunks, standardized columns across exports, and dropped narratives under 50 characters.</p>
+      <p>The first topic-model run was dominated by copied legal text ("In accordance with the Fair Credit Reporting Act…") instead of actual problems. I removed those recurring phrases and statute citations with regular expressions, so the model could see what each consumer was really disputing.</p>
+    </div></li>
+
+    <li><div class="n">Step 3</div><div>
+      <h3>Let the text define the themes</h3>
+      <p>I drew 500 credit-reporting narratives from each of the 29 months (14,396 after cleaning), so every month counts equally, even as volume grew. Then I ran BERTopic: each narrative becomes a sentence embedding (all-MiniLM-L6-v2), UMAP reduces the dimensions, HDBSCAN clusters similar complaints, and class-based TF-IDF names each cluster.</p>
+      <span class="res">Result: 52 recurring topics</span>
+      <p>The largest were unauthorized credit inquiries, late payments, fraudulent accounts tied to identity theft, and incorrect addresses or personal information. The topics also moved in ways the labels hide. For example, the inquiry topic roughly doubled its share, from about 5% to about 10%, starting in November 2023.</p>
+      <div class="chart"><h4>Share of narratives in four tracked themes</h4><p class="sub">% of each month's sampled credit-reporting narratives</p><div class="fig" id="c2"><svg></svg></div><div class="key" id="k2"></div></div>
+    </div></li>
+
+    <li><div class="n">Step 4</div><div>
+      <h3>Turn the topics into a fast classifier that scales</h3>
+      <p>BERTopic is too slow to run on every complaint, so I distilled its labels into a TF-IDF plus logistic-regression classifier with nine themes. To test it honestly, I trained it on narratives from before December 2023 and tested it only on December 2023 – May 2024, months it had never seen.</p>
+      <span class="res">Result: 88.9% accuracy · macro F1 0.859</span>
+      <p>With a 0.45 confidence cut-off, the classifier labels 89% of narratives, and those labels are 94.1% accurate. It labels a complaint in milliseconds, which let me tag all 1,357,778 complaints from January 2021 to July 2024.</p>
+      <div class="chart"><h4>F1 score by theme on held-out months</h4><p class="sub">1,775 test narratives · coral marks the weakest theme</p><div class="bars" id="b1"></div></div>
+    </div></li>
+
+    <li><div class="n">Step 5</div><div>
+      <h3>Test whether themes help predict next month</h3>
+      <p>I built Ridge regression models (α = 10) that predict next month's complaints using only information available beforehand: lagged counts, a rolling mean, seasonality terms and, for the "NLP-enhanced" version, last month's theme shares. Every month from January 2023 on was predicted by a model trained only on earlier months, and I scored them against two simple baselines.</p>
+      <span class="res">Result: themes cut the Ridge model's error by 10.2%</span>
+      <ul>
+        <li>Test-window error fell from 15.12% to 13.57% WAPE when theme shares were added.</li>
+        <li>Theme-level forecasts were usable for fraud-related problems: identity theft 14.77% and unauthorized inquiries 14.93% WAPE.</li>
+        <li><b>The honest catch:</b> during the steep 2024 surge, a naive forecast that just extends the recent trend did best on total volume (9.15% WAPE). The Ridge models had learned a slower growth rate.</li>
+      </ul>
+      <div class="chart"><h4>Total credit-reporting complaints: actual vs forecasts</h4><p class="sub">Shaded months are the final test window (Dec 2023 – May 2024)</p><div class="fig" id="c3"><svg></svg></div><div class="key" id="k3"></div></div>
+    </div></li>
+
+    <li><div class="n">Step 6</div><div>
+      <h3>Watch new data for emerging problems</h3>
+      <p>I set a simple alert rule: flag a theme when its share in a month is more than 30% above its average over the previous three months. Then I ran the classifier on 183,657 complaints from August to October 2024, after all training data ended.</p>
+      <span class="res">Result: one alert, for incorrect personal information, +44% in October 2024</span>
+      <p>Unauthorized inquiries also rose 22% in September, but stayed under the threshold. This is the early-warning signal the question asks about, shown on data the system had never seen.</p>
+    </div></li>
+
+    <li><div class="n">Step 7</div><div>
+      <h3>Let people ask questions, without the AI inventing numbers</h3>
+      <p>I built a retrieval-augmented (RAG) assistant in Gradio. It answers in four steps. A parser pulls out the theme, company and time period. Pandas computes the exact figures. The four most relevant complaint narratives are retrieved from an index of 19,780. Only then does an LLM write the explanation. It can run on a local Gemma or Qwen model, or on Claude or ChatGPT.</p>
+      <span class="res">Result: every figure in the test answers matched the code exactly</span>
+      <p>For example, asked whether identity-theft complaints rose from 2021 to 2023, it reported that the monthly average climbed from 1,657 to 3,954 (+138.6%), while the theme's share of credit-reporting complaints actually fell, from 18.2% to 13.6%. A count-only answer would have missed that. It also correctly declined questions about years outside the data.</p>
+    </div></li>
+  </ol>
+</div></section>
+
+<style>
+.wrapup{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.wrapup .box h3{font-size:20px;font-weight:800}
+.wrapup ul{margin:0;padding-left:20px}.wrapup li{margin:6px 0;color:var(--mute)}
+@media(max-width:760px){.wrapup{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" style="background:var(--card)"><div class="wrap">
+  <h2 style="font-size:clamp(28px,3.6vw,40px);font-weight:800;margin-bottom:22px">What I learned</h2>
+  <div class="wrapup">
+    <div class="box" style="background:var(--bg)"><h3>What worked</h3><ul>
+      <li>Narrative themes separate problems the official issue field merges. Nearly a third of inquiry complaints were filed under the same label used for identity theft and address errors.</li>
+      <li>Distilling a slow topic model into a fast classifier made it possible to label over a million complaints and to keep up with new data.</li>
+      <li>Keeping the math in code and letting the LLM only explain it removed made-up statistics.</li>
+    </ul></div>
+    <div class="box" style="background:var(--bg)"><h3>Limits and next steps</h3><ul>
+      <li>38% of narratives didn't fit a clean topic. Better outlier handling or a finance-tuned embedding model could reduce that.</li>
+      <li>Only 29 months of history, and no model caught the April–May 2024 late-payment spike. Outside signals, like data-breach news, could help.</li>
+      <li>Complaints reflect who chooses to complain, so alerts should prompt investigation, not conclusions about a company.</li>
+    </ul></div>
+  </div>
+</div></section>
+
+<style>
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:10px;font-weight:600;text-decoration:none;font-size:15.5px}
+.btn.p{background:var(--coral);color:#1a0f0c}.btn.s{border:1.5px solid var(--line)}
+.btn:hover{filter:brightness(1.05)}
+footer{background:var(--green);color:#9cc0b3;font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;padding:22px max(5vw,16px);max-width:1240px}
+footer a{color:#fff}
+</style>
+<section class="band"><div class="wrap">
+  <h2 style="font-size:clamp(24px,3vw,32px);font-weight:800">See the work</h2>
+  <p style="color:var(--mute);margin:8px 0 14px">The code, cached results and full ACM-format report are on GitHub.</p>
+  <div class="links">
+    <a class="btn p" href="https://github.com/aliyatwit/cfpb-complaint-analysis">Code on GitHub</a>
+    <a class="btn s" href="https://github.com/aliyatwit/cfpb-complaint-analysis/blob/main/reports/CFPB_Final_Report_YusufAli.pdf">Read the full report (PDF)</a>
+    <a class="btn s" href="../index.html#work">← Back to all projects</a>
+  </div>
+</div></section>
+<footer><div class="wrap"><span>© 2026 Yusuf Ali</span><a href="#">Back to top ↑</a></div></footer>
+
+<script>
+{
+const M=["2022-01","2022-02","2022-03","2022-04","2022-05","2022-06","2022-07","2022-08","2022-09","2022-10","2022-11","2022-12","2023-01","2023-02","2023-03","2023-04","2023-05","2023-06","2023-07","2023-08","2023-09","2023-10","2023-11","2023-12","2024-01","2024-02","2024-03","2024-04","2024-05"];
+const TOT=[11334,13023,15013,20912,17982,19080,20951,22557,20748,23456,23118,25637,26260,24651,29814,26922,30319,30517,29461,33892,30785,30560,26889,28705,30725,34887,44253,46561,54616];
+const SH={'Unauthorized inquiries':[6.6,7.2,6.6,5.9,3.7,6.4,5.1,6.4,5.9,5.6,3.6,3.2,3.2,4.2,4.4,3.8,4.3,5.8,4.6,6.8,8.0,5.6,11.2,9.8,9.8,9.8,10.0,8.6,9.8],
+ 'Identity theft & fraud':[11.6,9.4,6.8,3.9,5.5,6.6,8.4,7.8,7.1,6.4,8.5,9.0,4.6,5.8,6.2,4.8,8.7,8.6,8.0,7.6,7.8,7.9,6.8,6.2,6.0,6.2,7.0,9.8,7.6],
+ 'Late payments':[6.2,7.2,5.0,4.1,2.6,2.5,4.9,4.5,5.9,3.8,2.6,3.4,6.8,6.4,4.6,6.4,3.0,3.4,5.2,3.0,4.0,5.2,4.0,6.0,6.0,3.8,2.2,5.0,7.6],
+ 'Incorrect personal info':[3.4,2.8,2.0,1.4,1.8,2.1,1.2,3.1,1.4,3.0,0.8,2.0,2.6,2.0,2.0,1.6,2.4,1.0,1.4,2.0,2.0,0.8,1.4,3.6,1.6,3.2,3.2,2.6,2.8]};
+const FM=M.slice(12);
+const FC={'Actual':[26260,24651,29814,26922,30319,30517,29461,33892,30785,30560,26889,28705,30725,34887,44253,46561,54616],
+ 'Naive with drift':[26937,27504,25675,31134,27961,31506,31645,30468,35079,31758,31476,27596,29460,31533,35829,45519,47866],
+ 'Time-series Ridge':[23637,24781,24513,26165,26136,27864,28443,29062,30701,31016,31256,28974,28570,29256,32217,39454,45574],
+ 'NLP-enhanced Ridge':[24120,23526,24235,26267,25732,28134,28799,29183,30964,31283,31274,29130,28527,29511,32851,40680,47366]};
+const F1=[['Legal-template dispute letters',.931],['Late payments',.922],['Other credit-report problems',.922],['Unauthorized credit inquiries',.908],['Debt collection & validation',.871],['Identity theft & fraudulent accounts',.863],['Incorrect personal information',.840],['Bankruptcy & public records',.800],['Bureau account disputes',.677]];
+
+document.getElementById('b1').innerHTML=F1.map(([n,v],i)=>`<div class="bar"><span>${n}</span><span class="t"><i class="${i===F1.length-1?'lo':''}" style="width:${v*100}%"></i></span><b>${v.toFixed(2)}</b></div>`).join('');
+
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const mon=m=>{const [y,mm]=m.split('-');return ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+mm-1]+(mm==='01'?' '+y:'')};
+function line(el,labels,series,opt){
+  const svg=el.querySelector('svg');
+  const draw=()=>{
+    const W=el.clientWidth,H=el.clientHeight;if(!W||!H)return;
+    const small=W<520,L=small?40:58,R=12,T=12,B=28;
+    const all=Object.values(series).flat();let lo=opt.min??Math.min(...all),hi=Math.max(...all);
+    const step=opt.step;lo=Math.floor(lo/step)*step;hi=Math.ceil(hi/step)*step;
+    const X=i=>L+i*(W-L-R)/(labels.length-1),Y=v=>T+(1-(v-lo)/(hi-lo))*(H-T-B);
+    const ink='var(--mute)',grid='var(--line)';
+    let g='';
+    if(opt.shade!=null){g+=`<rect x="${X(opt.shade)-((W-L-R)/(labels.length-1))/2}" y="${T}" width="${X(labels.length-1)-X(opt.shade)+((W-L-R)/(labels.length-1))/2}" height="${H-T-B}" fill="#ff6f59" opacity=".12"/>`}
+    for(let v=lo;v<=hi+1e-9;v+=step*(small?2:1)){g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:${grid}"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end" font-size="12" style="fill:${ink}">${opt.fmt(v)}</text>`}
+    const every=small?Math.ceil(labels.length/4):Math.ceil(labels.length/8);
+    labels.forEach((m,i)=>{if(i%every===0)g+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle" font-size="12" style="fill:${ink}">${mon(m)}</text>`});
+    Object.entries(series).forEach(([k,v],si)=>{const c=opt.colors[si];const d=v.map((y,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(y).toFixed(1)).join('');
+      g+=`<path d="${d}" fill="none" style="stroke:${c}" stroke-width="${si===0&&opt.boldFirst?3:2}" stroke-linejoin="round" ${opt.dash&&opt.dash[si]?`stroke-dasharray="${opt.dash[si]}"`:''}/>`;});
+    svg.innerHTML=g;
+  };
+  const ro=new ResizeObserver(draw);ro.observe(el);
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw);
+}
+const k=n=>n>=1000?Math.round(n/1000)+'k':String(n);
+const C2=['#ff6f59','#2f8f7b','#c9a227','#7a8bd6'];
+line(document.getElementById('c1'),M,{'Credit reporting':TOT},{min:0,step:10000,fmt:k,colors:['#2f8f7b'],boldFirst:true});
+line(document.getElementById('c2'),M,SH,{min:0,step:2,fmt:v=>v+'%',colors:C2});
+document.getElementById('k2').innerHTML=Object.keys(SH).map((n,i)=>`<span><i style="background:${C2[i]}"></i>${n}</span>`).join('');
+line(document.getElementById('c3'),FM,FC,{min:20000,step:5000,fmt:k,colors:['var(--ink)','#c9a227','#7a8bd6',C2[0]],boldFirst:true,shade:11,dash:[0,'5 4',0,0]});
+document.getElementById('k3').innerHTML=Object.keys(FC).map((n,i)=>`<span><i style="background:${['var(--ink)','#c9a227','#7a8bd6',C2[0]][i]}"></i>${n}</span>`).join('');
+}
+</script>
+</body>
+</html>
