@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heart Disease ML — Case Study</title>
+<meta name="claude:search" content="A data science case study page asking whether health-survey answers can identify people with heart disease, walking step by step through exploration, feature preparation, a baseline model, threshold trade-offs, feature selection and class-imbalance handling. Includes a threshold table, before-and-after scores and a confusion matrix in deep green, white and coral. Also called a research write-up or portfolio case study.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a clear analytics case study — question first, answer next, then the evidence.
+   IDEA: a research brief: the question as headline, key figures under it, numbered steps with the proof beside each.
+   PICTURE: real charts from the project's own outputs — volume growth, theme accuracy, forecast vs actual.
+   COLOUR and TYPE: same as the portfolio — deep green, white, lime-white, coral; Inter Tight + Inter.
+   LAYOUT: green question band → short answer → steps with a hanging step label → results → limits → links. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1714);--ink:light-dark(#14201d,#e8efe9);--mute:light-dark(#4d5c57,#a3b3ad);--line:light-dark(#dfe6e2,#22332e);--card:light-dark(#f5f8f6,#13211d);--green:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--accent:light-dark(#00463c,#e6f5c8);--chip:light-dark(#e6f5c8,#1d3a31);--chipInk:light-dark(#00463c,#d5eebb)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;text-wrap:balance;margin:0;letter-spacing:-.015em}
+a{color:inherit;text-underline-offset:3px}
+.wrap{max-width:1120px;margin:0 auto}
+.band{padding:clamp(40px,6vw,80px) max(5vw,16px)}
+.fig{position:relative;height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+:focus-visible{outline:3px solid var(--coral);outline-offset:3px;border-radius:6px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:var(--green);color:#fff;border-bottom:1px solid #ffffff1f}
+nav .wrap{display:flex;align-items:center;gap:16px;padding:0 max(5vw,16px);min-height:60px;max-width:1240px}
+.mark{display:flex;align-items:center;gap:10px;text-decoration:none;font:700 17px "Inter Tight",sans-serif;flex:none}
+.mark span{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--lime);color:var(--green);font-weight:800;font-size:14px}
+nav .back{margin-left:auto;text-decoration:none;padding:10px 12px;border-radius:8px;font-size:15px;color:#d8ebe3}
+nav .back:hover{background:#ffffff14;color:#fff}
+</style>
+<nav><div class="wrap">
+  <a class="mark" href="../index.html"><span>YA</span>Yusuf Ali</a>
+  <a class="back" href="../index.html#work">← All projects</a>
+</div></nav>
+
+<style>
+.hero{background:var(--green);color:#fff;padding:clamp(36px,5vw,72px) max(5vw,16px) 0}
+.kick{font-size:15px;color:var(--lime);font-weight:600;margin:0 0 14px}
+.hero h1{font-size:clamp(32px,4.6vw,52px);line-height:1.06;font-weight:800;max-width:24ch}
+.hero .ans{max-width:62ch;color:#d4e7df;font-size:18px;margin:18px 0 0}
+.hero .ans b{color:#fff}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid #ffffff33;margin-top:clamp(28px,4vw,48px)}
+.figs div{padding:18px 16px 26px 0}.figs div+div{padding-left:16px;border-left:1px solid #ffffff26}
+.figs b{display:block;font:800 clamp(24px,3.2vw,38px)/1 "Inter Tight",sans-serif;color:var(--lime);white-space:nowrap}
+.figs span{font-size:14px;color:#cfe3da}
+@media(max-width:700px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.figs div:nth-child(3){padding-left:0;border-left:0}.figs div:nth-child(n+3){border-top:1px solid #ffffff26}}
+</style>
+<style>
+.scroll{overflow-x:auto}
+.mat{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:6px;max-width:520px;margin-top:8px;font-size:14px}
+.mat .h{color:var(--mute);font-weight:600;padding:4px 8px;align-self:end}
+.mat .c{border-radius:10px;padding:14px 12px;font-variant-numeric:tabular-nums}
+.mat .c b{display:block;font:800 22px "Inter Tight",sans-serif}
+.mat .ok{background:var(--chip);color:var(--chipInk)}
+.mat .bad{background:#ff6f5926;color:var(--ink)}
+.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:8px}
+.cmp div{border-radius:12px;padding:16px;border:1px solid var(--line);background:var(--bg)}
+.cmp b{display:block;font:800 34px/1 "Inter Tight",sans-serif;margin:6px 0}
+.cmp small{color:var(--mute);font-size:13.5px}
+.cmp .after b{color:light-dark(#00463c,#e6f5c8)}.cmp .before b{color:#ff6f59}
+.tt{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:6px}
+.tt th,.tt td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.tt th:first-child,.tt td:first-child{text-align:left}
+.tt th{color:var(--mute);font-weight:600;font-size:13.5px}
+.tt tr.pick td{background:var(--chip);color:var(--chipInk);font-weight:600}
+</style>
+<header class="hero"><div class="wrap">
+  <p class="kick">Case study · Undergraduate research · 2025–26</p>
+  <h1>Can everyday health-survey answers flag who has heart disease, and why isn't 94% accuracy good enough?</h1>
+  <p class="ans"><b>Partly.</b> A Random Forest on CDC survey data separates the two groups well (ROC-AUC 0.87). But only about 1 in 18 respondents has heart disease, so a model can look 94% accurate while missing most of them. The real work was fixing that: after I handled the class imbalance, the model's F1 score for the people who matter most more than doubled.</p>
+  <div class="figs">
+    <div><b>246K</b><span>CDC survey respondents</span></div>
+    <div><b>0.17 → 0.43</b><span>F1 for the heart-disease class</span></div>
+    <div><b>0.87</b><span>ROC-AUC on held-out data</span></div>
+    <div><b>42 of 121</b><span>features kept by LASSO</span></div>
+  </div>
+</div></header>
+
+<style>
+.intro{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.intro h2{font-size:clamp(26px,3vw,34px);line-height:1.1;font-weight:800;margin-bottom:12px}
+.intro p{margin:0 0 12px;color:var(--mute)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.box h3{font-size:17px;margin-bottom:10px}
+.box dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;margin:0;font-size:15px}
+.box dt{font-weight:600}.box dd{margin:0;color:var(--mute)}
+@media(max-width:760px){.intro{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band"><div class="wrap intro">
+  <div>
+    <h2>Why this question matters</h2>
+    <p>Heart disease is one of the leading causes of death in the U.S., and many risk factors show up in information people already report: their weight, sleep, smoking, past diagnoses and check-ups. If a model can pick out at-risk people from survey-style data, it could point toward earlier screening.</p>
+    <p>There's a trap, though. When almost everyone in the data is healthy, a model that simply says "no heart disease" for everyone is right about 95% of the time, and completely useless. The question is really about the minority class: how many of the people who do have heart disease does the model find?</p>
+  </div>
+  <aside class="box">
+    <h3>Project at a glance</h3>
+    <dl>
+      <dt>Role</dt><dd>Independent researcher · mentor Dr. Weijie Pang</dd>
+      <dt>Data</dt><dd>CDC Behavioral Risk Factor Surveillance System (BRFSS), 2022</dd>
+      <dt>Size</dt><dd>246,022 respondents, 40 variables</dd>
+      <dt>Stack</dt><dd>Python, pandas, scikit-learn, imbalanced-learn, seaborn</dd>
+    </dl>
+  </aside>
+</div></section>
+
+<style>
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps>li{display:grid;grid-template-columns:120px minmax(0,1fr);gap:28px;padding:clamp(28px,4vw,44px) 0;border-top:1px solid var(--line)}
+.steps .n{font:700 15px "Inter Tight",sans-serif;color:var(--coral)}
+.steps h3{font-size:clamp(22px,2.4vw,28px);line-height:1.15;font-weight:800;margin-bottom:10px}
+.steps p{margin:0 0 12px;max-width:70ch}
+.steps ul{margin:0 0 12px;padding-left:20px;max-width:68ch}.steps li li{margin:4px 0}
+.res{display:inline-block;background:var(--chip);color:var(--chipInk);font-weight:600;font-size:15px;padding:8px 14px;border-radius:10px;margin:6px 0 4px}
+.chart{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 18px 12px}
+.chart h4{margin:0 0 2px;font:700 16px "Inter Tight",sans-serif}
+.chart .sub{margin:0 0 8px;font-size:13.5px;color:var(--mute)}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13.5px;color:var(--mute);margin-top:6px}
+.key i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.bars{display:grid;gap:8px;margin-top:6px}
+.bar{display:grid;grid-template-columns:minmax(0,17em) minmax(0,1fr) 3.2em;gap:12px;align-items:center;font-size:14.5px}
+.bar .t{height:14px;border-radius:7px;background:var(--line);overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--accent);border-radius:7px}
+.bar .t i.lo{background:var(--coral)}
+.bar b{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:700px){.steps>li{grid-template-columns:minmax(0,1fr);gap:6px}.bar{grid-template-columns:minmax(0,1fr) 3em}.bar .t{grid-column:1/-1;grid-row:2}}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2 style="font-size:clamp(28px,3.6vw,40px);font-weight:800;margin-bottom:18px">How the project answers it, step by step</h2>
+  <ol class="steps">
+
+    <li><div class="n">Step 1</div><div>
+      <h3>Start from a large, real public-health dataset</h3>
+      <p>I used the CDC's 2022 BRFSS, a national telephone survey of U.S. adults covering health conditions, behaviors, access to care and demographics. The cleaned working set had 246,022 respondents and 40 variables, and the target was whether a respondent reported heart disease.</p>
+      <p>The key fact showed up immediately: only about 5% of respondents were in the positive class. Everything after this was shaped by that imbalance.</p>
+    </div></li>
+
+    <li><div class="n">Step 2</div><div>
+      <h3>Explore before modeling</h3>
+      <p>I charted heart disease rates against lifestyle factors (smoking, alcohol, e-cigarettes, physical activity, sleep), socioeconomic factors (income, education) and physical measures (BMI, age). The goal was to understand what was in the data, not just to run an algorithm.</p>
+      <p>Some intuitive factors turned out weak. For example, sleep hours had almost no linear relationship with the outcome (point-biserial r = 0.004). That was a useful warning that the obvious variables wouldn't carry the model on their own.</p>
+    </div></li>
+
+    <li><div class="n">Step 3</div><div>
+      <h3>Prepare the features</h3>
+      <p>I removed variables that weren't useful, reduced highly correlated ones, one-hot encoded categorical answers and normalized numeric ones. That turned 40 survey variables into 121 model inputs. I then split the data 80/20, with 196,817 respondents for training and 49,205 held out for testing.</p>
+    </div></li>
+
+    <li><div class="n">Step 4</div><div>
+      <h3>Build a baseline, and catch the accuracy trap</h3>
+      <p>A Random Forest on all features scored about 95% accuracy. That looks great, but the per-class report told a different story: it found only about 1 in 10 of the people with heart disease.</p>
+      <span class="res">Result: 95% accuracy, but heart-disease F1 of only about 0.17</span>
+      <p>This was the turning point. From here on I judged models by recall, precision and F1 for the heart-disease class, plus ROC-AUC and PR-AUC, not by accuracy.</p>
+    </div></li>
+
+    <li><div class="n">Step 5</div><div>
+      <h3>Diagnose the trade-off</h3>
+      <p>Before trying fixes, I measured the trade-off directly by lowering the decision threshold on the baseline model. Catching more true cases is easy, but every gain in recall costs a lot of false alarms.</p>
+      <div class="chart"><h4>Baseline model at different decision thresholds</h4><p class="sub">49,205 held-out respondents · from the project notebook</p>
+        <div class="scroll"><table class="tt"><thead><tr><th>Threshold</th><th>Cases found (recall)</th><th>False alarms</th><th>Cases missed</th></tr></thead><tbody id="thr"></tbody></table></div>
+      </div>
+      <p style="margin-top:14px">No single threshold fixed the problem. The model itself needed to learn more about the minority class.</p>
+    </div></li>
+
+    <li><div class="n">Step 6</div><div>
+      <h3>Choose features on purpose, not all at once</h3>
+      <p>Following earlier cardiovascular research, I tested three feature-selection methods side by side: correlation-based feature selection (CFS) with a best-first search, a risk-score approach that weights answers by how strongly they relate to heart disease, and LASSO, which shrinks unhelpful coefficients to zero.</p>
+      <span class="res">Result: LASSO kept 42 of 121 features and became the final choice</span>
+      <p>The most useful signals were past heart-related conditions and exams (such as angina and chest scans), plus body measures like BMI, weight and height. These help prediction, but they aren't proof of what causes heart disease.</p>
+    </div></li>
+
+    <li><div class="n">Step 7</div><div>
+      <h3>Fix the imbalance with SMOTE</h3>
+      <p>I researched imbalance methods on my own and added SMOTE, which creates synthetic training examples of the minority class so the model sees enough positive cases to learn from. I applied it only to training data, so the test set still reflects the real 5% rate.</p>
+      <div class="cmp"><div class="before"><small>Heart-disease F1, before</small><b>≈0.17</b><small>Random Forest, all features</small></div><div class="after"><small>Heart-disease F1, after</small><b>0.43</b><small>LASSO + SMOTE + Random Forest</small></div></div>
+      <div class="chart"><h4>Final model on 49,205 held-out respondents</h4><p class="sub">Accuracy 94.32% · precision 47.56% · recall 38.89% · ROC-AUC 0.8719 · PR-AUC 0.3646</p>
+        <div class="mat">
+          <span></span><span class="h">Predicted no</span><span class="h">Predicted yes</span>
+          <span class="h">Actually no</span><span class="c ok"><b>45,366</b>correctly cleared</span><span class="c bad"><b>1,152</b>false alarms</span>
+          <span class="h">Actually yes</span><span class="c bad"><b>1,642</b>missed cases</span><span class="c ok"><b>1,045</b>correctly flagged</span>
+        </div>
+      </div>
+    </div></li>
+  </ol>
+</div></section>
+
+<style>
+.wrapup{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.wrapup .box h3{font-size:20px;font-weight:800}
+.wrapup ul{margin:0;padding-left:20px}.wrapup li{margin:6px 0;color:var(--mute)}
+@media(max-width:760px){.wrapup{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" style="background:var(--card)"><div class="wrap">
+  <h2 style="font-size:clamp(28px,3.6vw,40px);font-weight:800;margin-bottom:22px">What I learned</h2>
+  <div class="wrapup">
+    <div class="box" style="background:var(--bg)"><h3>What worked</h3><ul>
+      <li>Choosing the right metric changed the whole project. Accuracy hid the problem, and F1 and recall exposed it.</li>
+      <li>Handling imbalance mattered more than any other change: F1 rose from about 0.17 to 0.43.</li>
+      <li>Comparing three feature-selection methods, instead of assuming one, gave a smaller, more explainable model.</li>
+    </ul></div>
+    <div class="box" style="background:var(--bg)"><h3>Limits and next steps</h3><ul>
+      <li>The final model still misses about 6 in 10 true cases, so it's a research result, not a screening tool.</li>
+      <li>Survey answers are self-reported, and only one year of data was used. Next is validating on other BRFSS years.</li>
+      <li>Next experiments: cost-sensitive learning and a tuned threshold on the SMOTE model, to raise recall without flooding false alarms.</li>
+    </ul></div>
+  </div>
+</div></section>
+
+<style>
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:10px;font-weight:600;text-decoration:none;font-size:15.5px}
+.btn.p{background:var(--coral);color:#1a0f0c}.btn.s{border:1.5px solid var(--line)}
+.btn:hover{filter:brightness(1.05)}
+footer{background:var(--green);color:#9cc0b3;font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;padding:22px max(5vw,16px);max-width:1240px}
+footer a{color:#fff}
+</style>
+<section class="band"><div class="wrap">
+  <h2 style="font-size:clamp(24px,3vw,32px);font-weight:800">See the work</h2>
+  <p style="color:var(--mute);margin:8px 0 14px">Notebooks, charts and the research report are on GitHub. This work was selected for the Analytics Without Borders 2026 student poster competition.</p>
+  <div class="links">
+    <a class="btn p" href="https://github.com/aliyatwit/heart-disease-ml">Code on GitHub</a>
+    <a class="btn s" href="https://github.com/aliyatwit/heart-disease-ml/tree/main/reports">Read the report</a>
+    <a class="btn s" href="../index.html#work">← Back to all projects</a>
+  </div>
+</div></section>
+<footer><div class="wrap"><span>© 2026 Yusuf Ali</span><a href="#">Back to top ↑</a></div></footer>
+
+<script>
+{
+const T=[[0.1,0.68,5073,855],[0.2,0.52,1899,1267],[0.3,0.41,1136,1541],[0.4,0.28,655,1900],[0.5,0.13,230,2296]];
+const f=n=>n.toLocaleString('en-US');
+document.getElementById('thr').innerHTML=T.map(([t,r,fp,fn])=>`<tr${t===0.5?' class="pick"':''}><td>${t.toFixed(1)}${t===0.5?' (default)':''}</td><td>${Math.round(r*100)}%</td><td>${f(fp)}</td><td>${f(fn)}</td></tr>`).join('');
+}
+</script>
+</body>
+</html>
