@@ -74,7 +74,7 @@ nav .wrap{display:flex;align-items:center;gap:20px;padding:0 max(5vw,16px);min-h
     <div><b>3.8</b><span>GPA · Dean's List every semester</span></div>
     <div><b>~250K</b><span>health-survey records modeled in research</span></div>
     <div><b>1,000s</b><span>emails handled by my n8n agent</span></div>
-    <div><b>May 2027</b><span>expected graduation</span></div>
+    <div><b>Jan 2027</b><span>expected graduation</span></div>
   </div>
 </div></header>
 
@@ -140,6 +140,9 @@ nav .wrap{display:flex;align-items:center;gap:20px;padding:0 max(5vw,16px);min-h
 .res{background:var(--green);color:#fff;border-radius:18px;padding:24px}
 .res h4{margin:0 0 8px;font:700 19px "Inter Tight",sans-serif;color:var(--lime)}
 .res p{margin:0;color:#d4e7df;font-size:15.5px}
+.res p+p{margin-top:10px}
+.res .award{background:#ffffff14;border:1px solid #ffffff33;border-radius:12px;padding:12px 14px;color:#fff}
+.res .award b{display:block;color:var(--lime);font:700 16px "Inter Tight",sans-serif}
 @media(max-width:760px){.edu{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="band" id="education" style="background:var(--card)"><div class="wrap">
@@ -147,7 +150,7 @@ nav .wrap{display:flex;align-items:center;gap:20px;padding:0 max(5vw,16px);min-h
   <div class="edu">
     <div>
       <h3>Wentworth Institute of Technology</h3>
-      <p class="sub">B.S. Data Science · Boston, MA · Expected May 2027</p>
+      <p class="sub">B.S. Data Science · Boston, MA · Expected January 2027</p>
       <dl>
         <dt>GPA</dt><dd>3.8 · Dean's List every semester</dd>
         <dt>Coursework</dt><dd>Advanced Statistics, Data Mining, Operations Research, Databases, Data Visualization, Algorithms, Machine Learning, Agentic AI</dd>
@@ -156,7 +159,9 @@ nav .wrap{display:flex;align-items:center;gap:20px;padding:0 max(5vw,16px);min-h
     </div>
     <div class="res">
       <h4>Undergraduate research</h4>
-      <p>Heart disease classification with machine learning, under Dr. Weijie Pang (since April 2025). Selected for the Analytics Without Borders 2026 student poster competition at Nichols College.</p>
+      <p>Heart disease classification with machine learning, under Dr. Weijie Pang (since April 2025).</p>
+      <p class="award"><b>Honorable Mention</b>CRA Outstanding Undergraduate Researcher Award, 2026–27</p>
+      <p>Also selected for the Analytics Without Borders 2026 student poster competition at Nichols College.</p>
     </div>
   </div>
 </div></section>
@@ -191,7 +196,7 @@ const P=[
   b:['Found 52 complaint topics with BERTopic and distilled them into a 9-theme classifier (88.9% accuracy on unseen months)','Labelled 1.36M complaints and forecast theme-level volume with Ridge regression','Flagged a 44% jump in incorrect-personal-information complaints in new Oct 2024 data','Built a RAG assistant whose numbers are computed in code, not by the LLM'],
   s:['Python','BERTopic','Scikit-learn','Ridge','RAG','Gradio'],l:'https://github.com/aliyatwit/cfpb-complaint-analysis',cs:'cases/cfpb.html'},
  {t:'Heart Disease Classification',y:'2025–26',k:'Research',c:['ml'],
-  d:'Undergraduate research with Dr. Weijie Pang on ~250,000 records from the CDC 2022 BRFSS survey.',
+  d:'Undergraduate research with Dr. Weijie Pang on ~250,000 records from the CDC 2022 BRFSS survey. Honorable Mention, CRA Outstanding Undergraduate Researcher Award 2026–27.',
   b:['Feature selection with CFS, risk scores and LASSO','Fixed severe class imbalance with SMOTE, raising heart-disease F1 from ~0.17 to 0.43','Final LASSO + SMOTE + Random Forest: 94.3% accuracy, ROC-AUC 0.87'],
   s:['Python','Random Forest','LASSO','SMOTE','Imbalanced data'],l:'https://github.com/aliyatwit/heart-disease-ml',cs:'cases/heart.html'},
  {t:'Autonomous Email Agent',y:'2026',k:'Agentic AI',c:['ai'],
