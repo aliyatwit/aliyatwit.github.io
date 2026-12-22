@@ -46,6 +46,7 @@ nav .back:hover{background:#ffffff14;color:#fff}
 <style>
 .hero{background:var(--green);color:#fff;padding:clamp(36px,5vw,72px) max(5vw,16px) 0}
 .kick{font-size:15px;color:var(--lime);font-weight:600;margin:0 0 14px}
+.awd{display:inline-block;margin:0 0 18px;background:var(--lime);color:var(--green);font-weight:700;font-size:15px;padding:8px 14px;border-radius:999px}
 .hero h1{font-size:clamp(32px,4.6vw,52px);line-height:1.06;font-weight:800;max-width:24ch}
 .hero .ans{max-width:62ch;color:#d4e7df;font-size:18px;margin:18px 0 0}
 .hero .ans b{color:#fff}
@@ -75,7 +76,8 @@ nav .back:hover{background:#ffffff14;color:#fff}
 .tt tr.pick td{background:var(--chip);color:var(--chipInk);font-weight:600}
 </style>
 <header class="hero"><div class="wrap">
-  <p class="kick">Case study · Undergraduate research · 2025–26 · CRA Outstanding Undergraduate Researcher Award, Honorable Mention</p>
+  <p class="kick">Case study · Undergraduate research · 2025–26</p>
+  <p class="awd">★ Honorable Mention · CRA Outstanding Undergraduate Researcher Award 2026–27</p>
   <h1>Can everyday health-survey answers flag who has heart disease, and why isn't 94% accuracy good enough?</h1>
   <p class="ans"><b>Partly.</b> A Random Forest on CDC survey data separates the two groups well (ROC-AUC 0.87). But only about 1 in 18 respondents has heart disease, so a model can look 94% accurate while missing most of them. The real work was fixing that: after I handled the class imbalance, the model's F1 score for the people who matter most more than doubled.</p>
   <div class="figs">

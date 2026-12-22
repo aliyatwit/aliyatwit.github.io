@@ -79,6 +79,27 @@ nav .wrap{display:flex;align-items:center;gap:20px;padding:0 max(5vw,16px);min-h
 </div></header>
 
 <style>
+.award-band{background:var(--lime);color:var(--green)}
+.award-band .wrap{display:flex;align-items:center;gap:clamp(16px,2.5vw,28px);padding:clamp(22px,3vw,34px) max(5vw,16px);flex-wrap:wrap}
+.medal{flex:none;width:64px;height:64px}
+.award-band .txt{flex:1 1 380px}
+.award-band small{display:block;font-weight:600;font-size:14px;opacity:.8}
+.award-band h2{font-size:clamp(22px,2.8vw,32px);line-height:1.12;font-weight:800;margin:2px 0 4px;color:var(--green)}
+.award-band p{margin:0;font-size:15.5px;color:#1d4a40}
+.award-band a{flex:none;display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:10px;background:var(--green);color:#fff;font-weight:600;text-decoration:none;font-size:15.5px}
+.award-band a:hover{filter:brightness(1.15)}
+</style>
+<section class="award-band" aria-label="Award"><div class="wrap">
+  <svg class="medal" viewBox="0 0 64 64" aria-hidden="true"><path d="M20 2h10l6 20h-10z" fill="#ff6f59"/><path d="M44 2H34l-6 20h10z" fill="#00463c"/><circle cx="32" cy="40" r="20" fill="#00463c"/><circle cx="32" cy="40" r="15" fill="none" stroke="#e6f5c8" stroke-width="2"/><path d="M32 30l3 6.2 6.8 1-4.9 4.7 1.2 6.7L32 45.4l-6.1 3.2 1.2-6.7-4.9-4.7 6.8-1z" fill="#e6f5c8"/></svg>
+  <div class="txt">
+    <small>Award · 2026–27</small>
+    <h2>Honorable Mention, CRA Outstanding Undergraduate Researcher Award</h2>
+    <p>National recognition from the Computing Research Association for my heart disease machine-learning research with Dr. Weijie Pang.</p>
+  </div>
+  <a href="cases/heart.html">Read the research case study</a>
+</div></section>
+
+<style>
 .filters{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 22px}
 .filters button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
 .filters button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
@@ -87,6 +108,7 @@ nav .wrap{display:flex;align-items:center;gap:20px;padding:0 max(5vw,16px);min-h
 .card .meta{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;color:var(--mute)}
 .card .meta em{font-style:normal;color:var(--coral);font-weight:600}
 .card h3{font-size:22px;line-height:1.15;font-weight:700}
+.card .aw{align-self:flex-start;background:var(--coral);color:#1a0f0c;font-weight:700;font-size:13.5px;padding:6px 12px;border-radius:999px}
 .card p{margin:0;color:var(--mute);font-size:15.5px}
 .card ul{margin:2px 0 0;padding-left:18px;font-size:15px}.card li{margin:3px 0}
 .stack{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:8px}
@@ -196,7 +218,7 @@ const P=[
   b:['Found 52 complaint topics with BERTopic and distilled them into a 9-theme classifier (88.9% accuracy on unseen months)','Labelled 1.36M complaints and forecast theme-level volume with Ridge regression','Flagged a 44% jump in incorrect-personal-information complaints in new Oct 2024 data','Built a RAG assistant whose numbers are computed in code, not by the LLM'],
   s:['Python','BERTopic','Scikit-learn','Ridge','RAG','Gradio'],l:'https://github.com/aliyatwit/cfpb-complaint-analysis',cs:'cases/cfpb.html'},
  {t:'Heart Disease Classification',y:'2025–26',k:'Research',c:['ml'],
-  d:'Undergraduate research with Dr. Weijie Pang on ~250,000 records from the CDC 2022 BRFSS survey. Honorable Mention, CRA Outstanding Undergraduate Researcher Award 2026–27.',
+  aw:'CRA Research Award · Honorable Mention',d:'Undergraduate research with Dr. Weijie Pang on ~250,000 records from the CDC 2022 BRFSS survey.',
   b:['Feature selection with CFS, risk scores and LASSO','Fixed severe class imbalance with SMOTE, raising heart-disease F1 from ~0.17 to 0.43','Final LASSO + SMOTE + Random Forest: 94.3% accuracy, ROC-AUC 0.87'],
   s:['Python','Random Forest','LASSO','SMOTE','Imbalanced data'],l:'https://github.com/aliyatwit/heart-disease-ml',cs:'cases/heart.html'},
  {t:'Autonomous Email Agent',y:'2026',k:'Agentic AI',c:['ai'],
@@ -245,7 +267,7 @@ const render=()=>{
   fl.innerHTML=F.map(([k,n])=>`<button type="button" data-k="${k}" aria-pressed="${k===cur}">${n}</button>`).join('');
   grid.innerHTML=P.filter(p=>cur==='all'||p.c.includes(cur)).map(p=>`<article class="card">
    <div class="meta"><em>${esc(p.k)}</em><span>${esc(p.y)}</span></div>
-   <h3>${esc(p.t)}</h3><p>${esc(p.d)}</p>
+   ${p.aw?`<span class="aw">★ ${esc(p.aw)}</span>`:''}<h3>${esc(p.t)}</h3><p>${esc(p.d)}</p>
    <ul>${p.b.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
    ${p.cs||p.l?`<div class="acts">${p.cs?`<a class="cs" href="${esc(p.cs)}">Read the case study</a>`:''}${p.l?`<a class="more" href="${esc(p.l)}">Code on GitHub →</a>`:''}</div>`:''}
    <div class="stack">${p.s.map(x=>`<span>${esc(x)}</span>`).join('')}</div></article>`).join('');
