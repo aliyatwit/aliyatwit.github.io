@@ -89,6 +89,9 @@ nav .wrap{display:flex;align-items:center;gap:20px;padding:0 max(5vw,16px);min-h
 .card .meta em{font-style:normal;color:var(--coral);font-weight:600}
 .card h3{font-size:22px;line-height:1.15;font-weight:700}
 .card p.awd{color:var(--ink);font-size:15px;background:#ff6f591f;padding:10px 12px;border-radius:10px}
+.card .pr{font-size:14.5px;display:grid;gap:4px}
+.card .pr b{font-size:13px;color:var(--coral);font-weight:700}
+.card .pr span{color:var(--ink)}
 .card .aw{align-self:flex-start;background:var(--coral);color:#1a0f0c;font-weight:700;font-size:13.5px;padding:6px 12px;border-radius:999px}
 .card p{margin:0;color:var(--mute);font-size:15.5px}
 .card ul{margin:2px 0 0;padding-left:18px;font-size:15px}.card li{margin:3px 0}
@@ -165,32 +168,6 @@ nav .wrap{display:flex;align-items:center;gap:20px;padding:0 max(5vw,16px);min-h
   </div>
 </div></section>
 
-<style>
-.pres{list-style:none;margin:24px 0 0;padding:0}
-.pres li{display:grid;grid-template-columns:160px minmax(0,1fr);gap:24px;padding:20px 0;border-top:1px solid var(--line)}
-.pres li:last-child{border-bottom:1px solid var(--line)}
-.pres .when{font-weight:600;color:var(--mute);white-space:nowrap}
-.pres h3{font-size:20px;font-weight:700;line-height:1.2}
-.pres .where{color:var(--coral);font-weight:600;margin:2px 0 6px}
-.pres p{margin:0;color:var(--mute)}
-.pres a{font-weight:600;color:var(--ink)}
-@media(max-width:700px){.pres li{grid-template-columns:minmax(0,1fr);gap:4px}}
-</style>
-<section class="band" id="presentations"><div class="wrap">
-  <h2>Selected presentations</h2>
-  <ol class="pres">
-    <li><div class="when">Fall 2026</div><div>
-      <h3>Purdue Data Science Week</h3>
-      <div class="where">Purdue University</div>
-      <p>Selected to present a research poster.</p>
-    </div></li>
-    <li><div class="when">2026</div><div>
-      <h3>9th Annual Analytics Without Borders Conference</h3>
-      <div class="where">Nichols College · Student poster competition</div>
-      <p>Selected for the student poster competition with my heart disease classification research. <a href="cases/heart.html">Read the case study →</a></p>
-    </div></li>
-  </ol>
-</div></section>
 
 <style>
 .contact{background:var(--green);color:#fff}
@@ -222,7 +199,7 @@ const P=[
   b:['Found 52 complaint topics with BERTopic and distilled them into a 9-theme classifier (88.9% accuracy on unseen months)','Labelled 1.36M complaints and forecast theme-level volume with Ridge regression','Flagged a 44% jump in incorrect-personal-information complaints in new Oct 2024 data','Built a RAG assistant whose numbers are computed in code, not by the LLM'],
   s:['Python','BERTopic','Scikit-learn','Ridge','RAG','Gradio'],l:'https://github.com/aliyatwit/cfpb-complaint-analysis',cs:'cases/cfpb.html'},
  {t:'Heart Disease Classification',y:'2025–26',k:'Research',c:['ml'],
-  aw:'CRA Research Award · Honorable Mention',d:'Undergraduate research with Dr. Weijie Pang on ~250,000 records from the CDC 2022 BRFSS survey.',ad:'This research earned an Honorable Mention in the 2026–27 CRA Outstanding Undergraduate Researcher Award, a national award from the Computing Research Association that recognizes undergraduates doing outstanding research in computing.',
+  aw:'CRA Research Award · Honorable Mention',d:'Undergraduate research with Dr. Weijie Pang on ~250,000 records from the CDC 2022 BRFSS survey.',pr:['Purdue Data Science Week, Purdue University (Fall 2026): selected to present a poster','9th Annual Analytics Without Borders Conference, Nichols College (2026): selected for the student poster competition'],ad:'This research earned an Honorable Mention in the 2026–27 CRA Outstanding Undergraduate Researcher Award, a national award from the Computing Research Association that recognizes undergraduates doing outstanding research in computing.',
   b:['Feature selection with CFS, risk scores and LASSO','Fixed severe class imbalance with SMOTE, raising heart-disease F1 from ~0.17 to 0.43','Final LASSO + SMOTE + Random Forest: 94.3% accuracy, ROC-AUC 0.87'],
   s:['Python','Random Forest','LASSO','SMOTE','Imbalanced data'],l:'https://github.com/aliyatwit/heart-disease-ml',cs:'cases/heart.html'},
  {t:'Autonomous Email Agent',y:'2026',k:'Agentic AI',c:['ai'],
@@ -271,7 +248,7 @@ const render=()=>{
   fl.innerHTML=F.map(([k,n])=>`<button type="button" data-k="${k}" aria-pressed="${k===cur}">${n}</button>`).join('');
   grid.innerHTML=P.filter(p=>cur==='all'||p.c.includes(cur)).map(p=>`<article class="card">
    <div class="meta"><em>${esc(p.k)}</em><span>${esc(p.y)}</span></div>
-   ${p.aw?`<span class="aw">★ ${esc(p.aw)}</span>`:''}<h3>${esc(p.t)}</h3><p>${esc(p.d)}</p>${p.ad?`<p class="awd">${esc(p.ad)}</p>`:''}
+   ${p.aw?`<span class="aw">★ ${esc(p.aw)}</span>`:''}<h3>${esc(p.t)}</h3><p>${esc(p.d)}</p>${p.ad?`<p class="awd">${esc(p.ad)}</p>`:''}${p.pr?`<div class="pr"><b>Poster selections</b>${p.pr.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}
    <ul>${p.b.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
    ${p.cs||p.l?`<div class="acts">${p.cs?`<a class="cs" href="${esc(p.cs)}">Read the case study</a>`:''}${p.l?`<a class="more" href="${esc(p.l)}">Code on GitHub →</a>`:''}</div>`:''}
    <div class="stack">${p.s.map(x=>`<span>${esc(x)}</span>`).join('')}</div></article>`).join('');
